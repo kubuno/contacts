@@ -12,5 +12,9 @@ use crate::{errors::Result, state::AppState};
 
 /// GET /config - public flags of the instance settings.
 pub async fn get_config(State(state): State<AppState>) -> Result<Json<Value>> {
-    Ok(Json(state.instance().public_flags()))
+    let mut flags = state.instance().public_flags();
+    if let Value::Object(map) = &mut flags {
+        map.insert("demo".into(), Value::Bool(state.settings.demo_mode));
+    }
+    Ok(Json(flags))
 }

@@ -83,6 +83,8 @@ pub fn build(state: AppState) -> Router {
         .route("/shared-book/:id",            patch(shared_book::update).delete(shared_book::delete))
         // Politique d'instance visible du client (l'application reste serveur)
         .route("/config",                     get(config::get_config))
+        // Demo mode (no-op otherwise): fictional sample contacts, behind the authentication.
+        .layer(middleware::from_fn_with_state(state.clone(), crate::services::demo::demo_guard))
         .layer(middleware::from_fn_with_state(state.clone(), require_auth))
         .with_state(state.clone());
 
